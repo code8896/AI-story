@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>异地牵绊 - 留守儿童专属故事机</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    keyframes: {
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 8px rgba(251, 191, 36, 0.3)' },
+                            '50%': { boxShadow: '0 0 24px rgba(251, 191, 36, 0.7)' },
+                        },
+                        'fade-in': {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        'slide-up': {
+                            '0%': { opacity: '0', transform: 'translateY(24px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        'toast-in': {
+                            '0%': { opacity: '0', transform: 'translateY(16px) scale(0.95)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        },
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'fade-in': 'fade-in 0.5s ease-out',
+                        'slide-up': 'slide-up 0.5s ease-out',
+                        'toast-in': 'toast-in 0.3s ease-out',
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        /* ---- Story text (serif, book-like) ---- */
+        .story-text {
+            font-family: Georgia, "Noto Serif SC", "STSong", "SimSun", "KaiTi", serif;
+            line-height: 2;
+            letter-spacing: 0.04em;
+        }
+        .story-text p {
+            text-indent: 2em;
+            margin-bottom: 0.85rem;
+        }
+
+        /* ---- Custom scrollbar ---- */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #fcd34d; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* ---- Notched phone safe area ---- */
+        .safe-top { padding-top: env(safe-area-inset-top); }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+        /* ---- Tap highlight reset ---- */
+        * { -webkit-tap-highlight-color: transparent; }
+
+        /* ---- Interest tag transition ---- */
+        .interest-tag {
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50/60 to-rose-50 safe-top safe-bottom">
+
+    <!-- ============ Settings Gear ============ -->
+    <button id="settingsBtn"
+        class="fixed top-4 right-4 z-50 w-11 h-11 bg-white/85 backdrop-blur rounded-full shadow-lg flex items-center justify-center text-xl hover:bg-white hover:shadow-xl active:scale-90 transition-all duration-200"
+        aria-label="设置">
+        ⚙️
+    </button>
+
+    <!-- ============ Main Content ============ -->
+    <main class="max-w-lg mx-auto px-4 py-6 pb-24">
+
+        <!-- Header -->
+        <header class="text-center mb-6 pt-12">
+            <div class="text-5xl mb-3 animate-float select-none">🌙</div>
+            <h1 class="text-3xl font-bold text-amber-900 mb-1.5 tracking-wide">异地牵绊</h1>
+            <p class="text-amber-600/80 text-sm">—— 留守儿童专属故事机 ——</p>
+        </header>
+
+        <!-- ====== Input Card ====== -->
+        <div class="bg-white rounded-[2rem] shadow-lg p-5 mb-5 animate-fade-in">
+            <h2 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <span class="text-2xl">👶</span> 宝贝信息
+            </h2>
+
+            <!-- Child Name -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-500 mb-1.5">宝贝的名字或小名</label>
+                <input id="childName" type="text" placeholder="例如：豆豆、果果..." maxlength="20" autocomplete="off"
+                    class="w-full px-4 py-3 rounded-2xl bg-amber-50/70 border border-amber-100 placeholder-gray-400 text-gray-700 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-base">
+            </div>
+
+            <!-- Child Age -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-500 mb-1.5">宝贝的年龄</label>
+                <select id="childAge"
+                    class="w-full px-4 py-3 rounded-2xl bg-amber-50/70 border border-amber-100 text-gray-700 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-base appearance-none bg-no-repeat bg-[right_1rem_center] pr-10"
+                    style="background-image: url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23999%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22/%3E%3C/svg%3E');">
+                    <option value="">请选择年龄范围...</option>
+                    <option value="2-3">2 - 3 岁</option>
+                    <option value="4-5">4 - 5 岁</option>
+                    <option value="6-8">6 - 8 岁</option>
+                    <option value="9-12">9 - 12 岁</option>
+                </select>
+            </div>
+
+            <!-- Interest Tags -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-500 mb-2">宝贝最近喜欢什么？</label>
+                <div id="interestTags" class="flex flex-wrap gap-2 mb-2">
+                    <!-- Rendered by JS -->
+                </div>
+                <input id="customInterest" type="text" placeholder="或输入其他喜欢的事物..." maxlength="20" autocomplete="off"
+                    class="w-full px-4 py-2.5 rounded-2xl bg-amber-50/70 border border-amber-100 placeholder-gray-400 text-gray-700 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-sm hidden">
+            </div>
+
+            <!-- Parent Message -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-500 mb-1.5">今天想对宝贝说的话 💌</label>
+                <textarea id="parentMessage" rows="3" placeholder="例如：爸爸这周末加班回不来，你要按时吃饭，听奶奶的话哦..." maxlength="300"
+                    class="w-full px-4 py-3 rounded-2xl bg-amber-50/70 border border-amber-100 placeholder-gray-400 text-gray-700 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-base resize-none"></textarea>
+                <p class="text-right text-xs text-gray-400 mt-1"><span id="charCount">0</span>/300</p>
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generateBtn"
+                class="w-full py-4 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 active:from-amber-500 active:to-orange-500 text-white font-bold text-lg rounded-2xl shadow-lg shadow-amber-200/50 hover:shadow-xl hover:shadow-amber-200/50 active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 select-none">
+                <span>✨</span> 为宝贝生成专属故事 <span>✨</span>
+            </button>
+        </div>
+
+        <!-- ====== Loading Card ====== -->
+        <div id="loadingCard" class="bg-white rounded-[2rem] shadow-lg p-8 mb-5 hidden text-center">
+            <div class="text-5xl mb-4 animate-float select-none">🌙</div>
+            <p class="text-gray-600 font-medium mb-4">正在为宝贝编织美梦...</p>
+            <div class="flex justify-center gap-1.5">
+                <div class="w-2.5 h-2.5 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                <div class="w-2.5 h-2.5 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                <div class="w-2.5 h-2.5 bg-amber-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+            </div>
+        </div>
+
+        <!-- ====== Story Output Card ====== -->
+        <div id="storyCard" class="bg-white rounded-[2rem] shadow-lg p-5 mb-5 hidden animate-slide-up">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+                    <span class="text-2xl">📖</span> 专属睡前故事
+                </h2>
+                <span class="text-xs text-amber-500 bg-amber-50 px-2.5 py-1 rounded-full">为你定制</span>
+            </div>
+
+            <!-- Story Text -->
+            <div id="storyContent"
+                class="story-text text-gray-700 text-[15px] bg-gradient-to-b from-amber-50/60 to-amber-50/30 rounded-2xl p-5 mb-4 max-h-[50vh] overflow-y-auto leading-relaxed">
+                <!-- Story rendered by JS -->
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-3">
+                <button id="playBtn"
+                    class="flex-[2] py-3 bg-amber-100 hover:bg-amber-200 active:bg-amber-300 text-amber-800 font-medium rounded-xl transition-all flex items-center justify-center gap-1.5 select-none">
+                    <span id="playIcon">▶️</span> <span id="playLabel">播放故事</span>
+                </button>
+                <button id="stopBtn"
+                    class="py-3 px-4 bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-500 font-medium rounded-xl transition-all hidden select-none"
+                    aria-label="停止播放">
+                    ⏹️
+                </button>
+                <button id="copyBtn"
+                    class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-600 font-medium rounded-xl transition-all flex items-center justify-center gap-1.5 select-none">
+                    <span>📋</span> 复制
+                </button>
+            </div>
+
+            <!-- Copy Hint -->
+            <p class="text-center text-xs text-gray-400 mt-3">复制后粘贴到微信，发给宝贝听 🌟</p>
+
+            <!-- Regenerate CTA -->
+            <button id="regenerateBtn"
+                class="w-full mt-2 py-2.5 text-amber-500 hover:text-amber-600 hover:bg-amber-50 active:bg-amber-100 text-sm rounded-xl transition-all select-none">
+                🔄 修改内容，重新生成
+            </button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-amber-400/60 mt-8 mb-4 select-none">
+            💝 异地牵绊 · 让爱跨越距离
+        </footer>
+    </main>
+
+    <!-- ============ Settings Modal ============ -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] shadow-2xl p-6 w-full max-w-md animate-slide-up">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+                    <span>⚙️</span> API 设置
+                </h2>
+                <button id="closeSettingsBtn"
+                    class="w-9 h-9 rounded-full hover:bg-gray-100 active:bg-gray-200 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-all text-lg select-none"
+                    aria-label="关闭">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Base URL -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-500 mb-1.5">接口地址 (Base URL)</label>
+                <input id="apiBaseUrl" type="text" placeholder="https://api.openai.com" autocomplete="off"
+                    class="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-gray-700 placeholder-gray-400 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-sm">
+                <p class="text-xs text-gray-400 mt-1.5 leading-relaxed">
+                    支持 OpenAI 兼容接口：DeepSeek、通义千问、智谱GLM 等
+                </p>
+            </div>
+
+            <!-- API Key -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-500 mb-1.5">API Key</label>
+                <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"
+                    class="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-gray-700 placeholder-gray-400 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-sm">
+            </div>
+
+            <!-- Model -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-500 mb-1.5">模型名称</label>
+                <input id="apiModel" type="text" placeholder="deepseek-chat" autocomplete="off"
+                    class="w-full px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-gray-700 placeholder-gray-400 focus:border-amber-400 focus:ring-4 focus:ring-amber-200/50 outline-none transition-all text-sm">
+            </div>
+
+            <!-- Save -->
+            <button id="saveSettingsBtn"
+                class="w-full py-3.5 bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 active:from-amber-500 active:to-orange-500 text-white font-semibold rounded-2xl shadow-lg shadow-amber-200/30 transition-all select-none">
+                保存设置
+            </button>
+        </div>
+    </div>
+
+    <!-- ============ Toast Container ============ -->
+    <div id="toastContainer"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center pointer-events-none w-full max-w-lg px-4">
+    </div>
+
+    <!-- ============ App Logic ============ -->
+    <script defer src="app.js"></script>
+</body>
+</html>
